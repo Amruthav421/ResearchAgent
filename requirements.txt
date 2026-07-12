@@ -1,0 +1,23 @@
+# ================================================================
+# ResearchMind v3  ·  IBM Watsonx.ai Research Agent
+# requirements.txt  ·  Python dependencies
+# ================================================================
+
+# Web framework
+flask>=3.0.0
+flask-cors>=4.0.0
+
+# Environment variable management
+python-dotenv>=1.0.0
+
+# IBM Watsonx.ai SDK
+ibm-watsonx-ai>=1.1.0
+
+# Production server
+gunicorn>=21.2.0
+
+# HTTP utilities
+requests>=2.31.0
+
+# Core utilities (standard library fallbacks)
+Werkzeug>=3.0.0

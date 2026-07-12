@@ -1,0 +1,219 @@
+
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1.0" />
+<title>ResearchMind — Project Overview</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,"Segoe UI",system-ui,sans-serif;font-size:14px;line-height:1.65;background:#0d0f14;color:#e8eaf0;padding:24px 16px}
+  .wrap{max-width:760px;margin:0 auto}
+  h1{font-size:22px;font-weight:800;color:#fff;margin-bottom:4px;display:flex;align-items:center;gap:10px}
+  h1 .icon{width:40px;height:40px;background:linear-gradient(135deg,#5b8af5,#a78bfa);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+  .sub{color:#8b8fa8;font-size:13px;margin-bottom:28px}
+  h2{font-size:14px;font-weight:700;color:#5b8af5;text-transform:uppercase;letter-spacing:0.8px;margin:28px 0 10px;display:flex;align-items:center;gap:8px}
+  h2::before{content:'';display:inline-block;width:3px;height:14px;background:#5b8af5;border-radius:2px}
+  .card{background:#1a1d26;border:1px solid #2a2d3e;border-radius:12px;overflow:hidden;margin-bottom:16px}
+  .card-head{background:#13161e;padding:10px 16px;border-bottom:1px solid #2a2d3e;font-size:12px;font-weight:700;color:#8b8fa8;text-transform:uppercase;letter-spacing:0.5px}
+  .card-body{padding:16px}
+  /* file tree */
+  .tree{font-family:'Consolas','Courier New',monospace;font-size:13px;line-height:2;color:#8b8fa8}
+  .tree .file{color:#e8eaf0}.tree .dir{color:#5b8af5;font-weight:600}
+  .tree .ann{color:#5c6078;font-size:11px;margin-left:8px}
+  /* route table */
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{background:#13161e;padding:8px 12px;text-align:left;border:1px solid #2a2d3e;color:#8b8fa8;font-size:11px;text-transform:uppercase;letter-spacing:0.5px}
+  td{padding:8px 12px;border:1px solid #2a2d3e;vertical-align:middle}
+  tr:hover td{background:#252838}
+  .method{display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;font-family:monospace}
+  .get{background:rgba(52,211,153,.15);color:#34d399}.post{background:rgba(91,138,245,.15);color:#5b8af5}
+  .patch{background:rgba(251,191,36,.15);color:#fbbf24}.delete{background:rgba(248,113,113,.15);color:#f87171}
+  /* agent instructions */
+  .instr-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:520px){.instr-grid{grid-template-columns:1fr}}
+  .instr-item{background:#13161e;border:1px solid #2a2d3e;border-radius:8px;padding:12px}
+  .instr-key{font-size:11px;font-weight:700;color:#5b8af5;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px}
+  .instr-val{font-size:13px;color:#e8eaf0}
+  .instr-opts{font-size:11px;color:#8b8fa8;margin-top:4px}
+  /* steps */
+  .steps{display:flex;flex-direction:column;gap:10px}
+  .step{display:flex;gap:14px;align-items:flex-start}
+  .step-num{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#5b8af5,#a78bfa);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex-shrink:0;margin-top:2px}
+  .step-body{flex:1}
+  .step-title{font-weight:700;color:#e8eaf0;font-size:14px;margin-bottom:2px}
+  .step-desc{color:#8b8fa8;font-size:13px}
+  code{background:#252838;padding:2px 6px;border-radius:4px;font-family:monospace;font-size:12px;color:#a78bfa}
+  .pre{background:#13161e;border:1px solid #2a2d3e;border-radius:8px;padding:14px;font-family:monospace;font-size:12px;color:#8b8fa8;line-height:1.8;overflow-x:auto}
+  .pre .hl{color:#5b8af5}.pre .str{color:#34d399}.pre .cmt{color:#5c6078}
+  /* pills */
+  .pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+  .pill{padding:4px 10px;border-radius:20px;font-size:12px;font-weight:600}
+  .pill-blue{background:rgba(91,138,245,.15);color:#5b8af5;border:1px solid rgba(91,138,245,.25)}
+  .pill-purple{background:rgba(167,139,250,.15);color:#a78bfa;border:1px solid rgba(167,139,250,.25)}
+  .pill-green{background:rgba(52,211,153,.15);color:#34d399;border:1px solid rgba(52,211,153,.25)}
+  /* feature grid */
+  .feat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+  .feat{background:#13161e;border:1px solid #2a2d3e;border-radius:8px;padding:12px;display:flex;gap:10px;align-items:flex-start}
+  .feat-icon{font-size:20px;flex-shrink:0}
+  .feat-title{font-weight:700;font-size:13px;color:#e8eaf0;margin-bottom:2px}
+  .feat-desc{font-size:12px;color:#8b8fa8}
+  /* footer */
+  footer{text-align:center;font-size:11px;color:#5c6078;margin-top:40px;padding-top:16px;border-top:1px solid #2a2d3e}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  
+  <div style="display:flex;align-items:center;gap:14px;margin-bottom:6px">
+    <div class="icon" style="width:44px;height:44px;background:linear-gradient(135deg,#5b8af5,#a78bfa);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0">🔬</div>
+    <div>
+      <h1 style="font-size:24px;border:none;margin:0">ResearchMind</h1>
+      <div class="sub" style="margin:0">IBM Watsonx.ai Research Agent · Flask + Granite Models</div>
+    </div>
+  </div>
+
+  <div class="pills" style="margin-bottom:28px">
+    <span class="pill pill-blue">Python Flask</span>
+    <span class="pill pill-purple">IBM Watsonx.ai</span>
+    <span class="pill pill-green">Granite Models</span>
+    <span class="pill pill-blue">Bootstrap 5</span>
+    <span class="pill pill-purple">Dark Mode</span>
+    <span class="pill pill-green">Mobile Responsive</span>
+  </div>
+
+  
+  <h2>Features</h2>
+  <div class="feat-grid">
+    <div class="feat"><div class="feat-icon">🤖</div><div><div class="feat-title">AI Research Chat</div><div class="feat-desc">Multi-turn with IBM Granite, 5 task modes</div></div></div>
+    <div class="feat"><div class="feat-icon">📚</div><div><div class="feat-title">Literature Review</div><div class="feat-desc">Systematic/scoping reviews with gap analysis</div></div></div>
+    <div class="feat"><div class="feat-icon">💡</div><div><div class="feat-title">Hypothesis Tracker</div><div class="feat-desc">H₀/H₁ management, AI auto-fill, CRUD</div></div></div>
+    <div class="feat"><div class="feat-icon">📁</div><div><div class="feat-title">Project Scope</div><div class="feat-desc">Research projects with keywords &amp; scope</div></div></div>
+    <div class="feat"><div class="feat-icon">📊</div><div><div class="feat-title">Dashboard</div><div class="feat-desc">Live stats, agent info, activity feed</div></div></div>
+    <div class="feat"><div class="feat-icon">⚙️</div><div><div class="feat-title">Settings Panel</div><div class="feat-desc">Tone, citation, safety rules, capabilities</div></div></div>
+    <div class="feat"><div class="feat-icon">🌙</div><div><div class="feat-title">Dark / Light Mode</div><div class="feat-desc">Persistent theme toggle across sessions</div></div></div>
+    <div class="feat"><div class="feat-icon">📱</div><div><div class="feat-title">Mobile Responsive</div><div class="feat-desc">Offcanvas sidebar, responsive grid</div></div></div>
+  </div>
+
+  
+  <h2>File Structure</h2>
+  <div class="card">
+    <div class="card-head">Generated Files</div>
+    <div class="card-body">
+      <div class="tree">
+        <div><span class="dir">research-agent/</span></div>
+        <div>  ├── <span class="file">app.py</span><span class="ann">← Flask backend + AGENT_INSTRUCTIONS block</span></div>
+        <div>  ├── <span class="file">requirements.txt</span><span class="ann">← ibm-watsonx-ai, flask, flask-cors, gunicorn</span></div>
+        <div>  ├── <span class="file">.env.example</span><span class="ann">← Copy to .env with your IBM credentials</span></div>
+        <div>  ├── <span class="file">README.md</span><span class="ann">← Full deployment guide</span></div>
+        <div>  ├── <span class="dir">templates/</span></div>
+        <div>  │   └── <span class="file">index.html</span><span class="ann">← Full single-page frontend (447 lines)</span></div>
+        <div>  └── <span class="dir">static/</span></div>
+        <div>      ├── <span class="dir">css/</span></div>
+        <div>      │   └── <span class="file">style.css</span><span class="ann">← Dark/light theme, all UI (635 lines)</span></div>
+        <div>      └── <span class="dir">js/</span></div>
+        <div>          └── <span class="file">app.js</span><span class="ann">← Frontend logic, markdown, API (782 lines)</span></div>
+      </div>
+    </div>
+  </div>
+
+  
+  <h2>API Endpoints</h2>
+  <div class="card">
+    <div class="card-head">Flask Routes</div>
+    <div class="card-body" style="padding:0">
+      <table>
+        <tr><th>Method</th><th>Endpoint</th><th>Description</th></tr>
+        <tr><td><span class="method get">GET</span></td><td><code>/</code></td><td>Serve the web application</td></tr>
+        <tr><td><span class="method post">POST</span></td><td><code>/api/chat</code></td><td>Send research query → AI response</td></tr>
+        <tr><td><span class="method get">GET</span></td><td><code>/api/agent/info</code></td><td>Agent config, capabilities, status</td></tr>
+        <tr><td><span class="method get">GET</span></td><td><code>/api/hypotheses</code></td><td>List all hypotheses</td></tr>
+        <tr><td><span class="method post">POST</span></td><td><code>/api/hypotheses</code></td><td>Create new hypothesis</td></tr>
+        <tr><td><span class="method patch">PATCH</span></td><td><code>/api/hypotheses/&lt;id&gt;</code></td><td>Update hypothesis status</td></tr>
+        <tr><td><span class="method delete">DELETE</span></td><td><code>/api/hypotheses/&lt;id&gt;</code></td><td>Delete hypothesis</td></tr>
+        <tr><td><span class="method get">GET</span></td><td><code>/api/projects</code></td><td>List research projects</td></tr>
+        <tr><td><span class="method post">POST</span></td><td><code>/api/projects</code></td><td>Create research project</td></tr>
+        <tr><td><span class="method get">GET</span></td><td><code>/health</code></td><td>Health check</td></tr>
+      </table>
+    </div>
+  </div>
+
+  
+  <h2>AGENT_INSTRUCTIONS Customisation</h2>
+  <div class="card">
+    <div class="card-head">app.py — AGENT_INSTRUCTIONS block (edit only this)</div>
+    <div class="card-body">
+      <div class="instr-grid">
+        <div class="instr-item"><div class="instr-key">domain</div><div class="instr-val">"General Academic Research"</div><div class="instr-opts">Change to your field — Biomedical, CS, Economics…</div></div>
+        <div class="instr-item"><div class="instr-key">tone</div><div class="instr-val">"formal"</div><div class="instr-opts">Options: formal · semi-formal · conversational</div></div>
+        <div class="instr-item"><div class="instr-key">citation_style</div><div class="instr-val">"APA 7th Edition"</div><div class="instr-opts">APA · MLA · Chicago · IEEE · Vancouver</div></div>
+        <div class="instr-item"><div class="instr-key">hypothesis_format</div><div class="instr-val">"H0 / H1 null-alternative pair"</div><div class="instr-opts">Controls structure of hypothesis outputs</div></div>
+        <div class="instr-item"><div class="instr-key">safety_rules</div><div class="instr-val">List of strings</div><div class="instr-opts">Add/remove safety guardrails freely</div></div>
+        <div class="instr-item"><div class="instr-key">capabilities</div><div class="instr-val">Dict of bool flags</div><div class="instr-opts">Toggle literature, hypothesis, methodology…</div></div>
+        <div class="instr-item"><div class="instr-key">output_sections</div><div class="instr-val">Dict of bool flags</div><div class="instr-opts">abstract, gaps, methodology, outcomes…</div></div>
+        <div class="instr-item"><div class="instr-key">persona_preamble</div><div class="instr-val">Long string</div><div class="instr-opts">Full persona injected into every system prompt</div></div>
+      </div>
+    </div>
+  </div>
+
+  
+  <h2>Quick Start</h2>
+  <div class="card">
+    <div class="card-body">
+      <div class="steps">
+        <div class="step"><div class="step-num">1</div><div class="step-body"><div class="step-title">Install dependencies</div><div class="step-desc"><code>pip install -r requirements.txt</code></div></div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-body"><div class="step-title">Configure credentials</div><div class="step-desc">Copy <code>.env.example</code> → <code>.env</code> and add your <code>IBM_API_KEY</code>, <code>IBM_PROJECT_ID</code>, <code>IBM_WATSONX_URL</code></div></div></div>
+        <div class="step"><div class="step-num">3</div><div class="step-body"><div class="step-title">Run the server</div><div class="step-desc"><code>python app.py</code> → open <code>http://localhost:5000</code></div></div></div>
+        <div class="step"><div class="step-num">4</div><div class="step-body"><div class="step-title">Customise the agent</div><div class="step-desc">Edit the <code>AGENT_INSTRUCTIONS</code> dict in <code>app.py</code> — no other file needed</div></div></div>
+        <div class="step"><div class="step-num">5</div><div class="step-body"><div class="step-title">Deploy to production</div><div class="step-desc"><code>gunicorn --bind 0.0.0.0:$PORT app:app</code> — works on IBM Code Engine, Heroku, Railway, Render</div></div></div>
+      </div>
+    </div>
+  </div>
+
+  
+  <h2>.env Configuration Reference</h2>
+  <div class="card">
+    <div class="card-head">.env.example</div>
+    <div class="card-body">
+      <div class="pre">
+<span class="cmt"># IBM Cloud credentials</span>
+<span class="hl">IBM_API_KEY</span>=<span class="str">your_ibm_cloud_api_key_here</span>
+<span class="hl">IBM_WATSONX_URL</span>=<span class="str">https://us-south.ml.cloud.ibm.com</span>
+<span class="hl">IBM_PROJECT_ID</span>=<span class="str">your_watsonx_project_id_here</span>
+
+<span class="cmt"># Granite model selection</span>
+<span class="hl">WATSONX_MODEL_ID</span>=<span class="str">ibm/granite-3-8b-instruct</span>
+
+<span class="cmt"># Flask</span>
+<span class="hl">FLASK_SECRET_KEY</span>=<span class="str">change-this-to-a-long-random-secret</span>
+<span class="hl">FLASK_DEBUG</span>=<span class="str">True</span>
+<span class="hl">PORT</span>=<span class="str">5000</span>
+
+<span class="cmt"># Optional agent overrides</span>
+<span class="hl">AGENT_DOMAIN</span>=<span class="str">General Academic Research</span>
+<span class="hl">AGENT_TONE</span>=<span class="str">formal</span>
+<span class="hl">MAX_TOKENS</span>=<span class="str">2048</span>
+<span class="hl">TEMPERATURE</span>=<span class="str">0.7</span>
+      </div>
+    </div>
+  </div>
+
+  
+  <h2>Chat Task Types</h2>
+  <div class="card">
+    <div class="card-body" style="padding:0">
+      <table>
+        <tr><th>task_type</th><th>What the Agent Produces</th></tr>
+        <tr><td><code>general</code></td><td>Open-ended research assistance, scoping, orientation</td></tr>
+        <tr><td><code>literature</code></td><td>Structured literature review, themes, gaps, PRISMA guidance</td></tr>
+        <tr><td><code>hypothesis</code></td><td>Formal H₀/H₁ pairs, operationalisation, power analysis</td></tr>
+        <tr><td><code>methodology</code></td><td>Research design, sampling, instruments, analysis plan</td></tr>
+        <tr><td><code>publication</code></td><td>Journal selection, IMRaD structure, submission checklist</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <footer>Made with IBM Bob</footer>
+</div>
+</body>
+</html>

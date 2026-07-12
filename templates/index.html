@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ResearchMind v3 — IBM Watsonx.ai Research Agent</title>
+  <meta name="description" content="AI-powered academic research assistant built on IBM Watsonx.ai Granite models"/>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔬</text></svg>"/>
+
+  <!-- Bootstrap 5.3 -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"/>
+  <!-- Bootstrap Icons 1.11 -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"/>
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"/>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════  NAVBAR  ═══════════════════════════════════ -->
+<nav class="navbar navbar-expand-lg rm-navbar sticky-top" role="navigation" aria-label="Main navigation">
+  <div class="container-fluid px-3 px-lg-4">
+
+    <!-- Brand -->
+    <a class="navbar-brand d-flex align-items-center gap-2" href="#" aria-label="ResearchMind home">
+      <div class="brand-icon" aria-hidden="true">
+        <i class="bi bi-cpu-fill"></i>
+      </div>
+      <div class="brand-text">
+        <span class="brand-name">ResearchMind</span>
+        <span class="brand-ver d-none d-sm-inline">v{{ version }}</span>
+        <span class="brand-sub d-none d-md-inline">· IBM Watsonx.ai</span>
+      </div>
+    </a>
+
+    <!-- Right controls -->
+    <div class="d-flex align-items-center gap-2 ms-auto">
+
+      <!-- Credential status pill -->
+      <div class="status-pill" id="statusPill" title="Agent connection status">
+        <span class="status-dot" id="statusDot"></span>
+        <span class="status-text" id="statusText">Connecting…</span>
+      </div>
+
+      <!-- Model badge (desktop) -->
+      <div class="model-pill d-none d-lg-flex" id="navModelBadge">
+        <i class="bi bi-robot"></i>
+        <span id="navModelName">granite-3-8b-instruct</span>
+      </div>
+
+      <!-- Theme toggle -->
+      <button class="rm-icon-btn" id="themeToggle" title="Toggle dark / light mode" aria-label="Toggle theme">
+        <i class="bi bi-moon-fill" id="themeIcon"></i>
+      </button>
+
+      <!-- Mobile sidebar toggle -->
+      <button class="rm-icon-btn d-lg-none" type="button"
+              data-bs-toggle="offcanvas" data-bs-target="#sidebarOffcanvas"
+              aria-controls="sidebarOffcanvas" aria-label="Open navigation">
+        <i class="bi bi-layout-sidebar-reverse"></i>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════════════  LAYOUT  ════════════════════════════════════ -->
+<div class="rm-layout">
+
+  <!-- ──────────────────────────  DESKTOP SIDEBAR  ──────────────────────────────── -->
+  <aside class="rm-sidebar d-none d-lg-flex" id="mainSidebar" aria-label="Section navigation">
+    <nav class="sidebar-nav" role="navigation">
+      <div class="nav-section-label">WORKSPACE</div>
+      <button class="nav-item active" data-view="chat"        onclick="switchView('chat',this)">
+        <i class="bi bi-chat-dots-fill"></i><span>Research Chat</span>
+        <span class="nav-badge" id="navBadgeChat"></span>
+      </button>
+      <button class="nav-item" data-view="dashboard"   onclick="switchView('dashboard',this)">
+        <i class="bi bi-grid-1x2-fill"></i><span>Dashboard</span>
+      </button>
+      <button class="nav-item" data-view="literature"  onclick="switchView('literature',this)">
+        <i class="bi bi-journal-richtext"></i><span>Literature</span>
+      </button>
+      <button class="nav-item" data-view="hypotheses"  onclick="switchView('hypotheses',this)">
+        <i class="bi bi-lightbulb-fill"></i><span>Hypotheses</span>
+        <span class="nav-badge" id="navBadgeHyp"></span>
+      </button>
+      <button class="nav-item" data-view="projects"    onclick="switchView('projects',this)">
+        <i class="bi bi-folder2-open"></i><span>Projects</span>
+        <span class="nav-badge" id="navBadgeProj"></span>
+      </button>
+
+      <div class="nav-section-label mt-3">SYSTEM</div>
+      <button class="nav-item" data-view="settings"    onclick="switchView('settings',this)">
+        <i class="bi bi-gear-fill"></i><span>Settings</span>
+      </button>
+    </nav>
+
+    <!-- Sidebar footer -->
+    <div class="sidebar-footer">
+      <div class="model-badge-sidebar" id="sideModelBadge">
+        <div class="model-badge-icon"><i class="bi bi-robot"></i></div>
+        <div class="model-badge-info">
+          <div class="model-badge-name" id="sideModelId">Loading…</div>
+          <div class="model-badge-label">Active Model</div>
+        </div>
+        <div class="model-badge-dot" id="sideStatusDot"></div>
+      </div>
+      <div class="domain-badge" id="sideDomainBadge">
+        <i class="bi bi-journal-bookmark-fill"></i>
+        <span id="sideDomain">{{ domain }}</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ────────────────────────  MOBILE OFFCANVAS SIDEBAR  ────────────────────────── -->
+  <div class="offcanvas offcanvas-end rm-offcanvas" tabindex="-1" id="sidebarOffcanvas" aria-labelledby="offcanvasTitle">
+    <div class="offcanvas-header">
+      <div class="d-flex align-items-center gap-2">
+        <div class="brand-icon-sm"><i class="bi bi-cpu-fill"></i></div>
+        <h6 class="offcanvas-title mb-0" id="offcanvasTitle">ResearchMind</h6>
+      </div>
+      <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    <div class="offcanvas-body p-0">
+      <nav class="sidebar-nav p-2">
+        <button class="nav-item" onclick="switchView('chat',this);closeSidebar()">        <i class="bi bi-chat-dots-fill"></i><span>Research Chat</span></button>
+        <button class="nav-item" onclick="switchView('dashboard',this);closeSidebar()">   <i class="bi bi-grid-1x2-fill"></i><span>Dashboard</span></button>
+        <button class="nav-item" onclick="switchView('literature',this);closeSidebar()">  <i class="bi bi-journal-richtext"></i><span>Literature</span></button>
+        <button class="nav-item" onclick="switchView('hypotheses',this);closeSidebar()">  <i class="bi bi-lightbulb-fill"></i><span>Hypotheses</span></button>
+        <button class="nav-item" onclick="switchView('projects',this);closeSidebar()">    <i class="bi bi-folder2-open"></i><span>Projects</span></button>
+        <button class="nav-item" onclick="switchView('settings',this);closeSidebar()">    <i class="bi bi-gear-fill"></i><span>Settings</span></button>
+      </nav>
+      <div class="offcanvas-model-info p-3 border-top border-secondary-subtle">
+        <div class="text-muted small mb-1">Active Model</div>
+        <div class="fw-semibold small" id="mobileModelId">{{ model_id }}</div>
+        <div class="text-muted small mt-1">Domain: {{ domain }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ──────────────────────────────  MAIN CONTENT  ─────────────────────────────── -->
+  <main class="rm-main" id="rmMain">
+
+    <!-- ════════════════════════════  VIEW: CHAT  ════════════════════════════════ -->
+    <section class="view active" id="view-chat" aria-label="Research Chat">
+      <div class="chat-layout">
+
+        <!-- Task type selector bar -->
+        <div class="task-selector" role="toolbar" aria-label="Task type selection">
+          <div class="task-selector-inner">
+            <button class="task-btn active" data-task="general"     onclick="setTask('general',this)">
+              <i class="bi bi-stars"></i><span>General</span>
+            </button>
+            <button class="task-btn"        data-task="literature"  onclick="setTask('literature',this)">
+              <i class="bi bi-journal-text"></i><span>Literature</span>
+            </button>
+            <button class="task-btn"        data-task="hypothesis"  onclick="setTask('hypothesis',this)">
+              <i class="bi bi-lightbulb"></i><span>Hypothesis</span>
+            </button>
+            <button class="task-btn"        data-task="methodology" onclick="setTask('methodology',this)">
+              <i class="bi bi-diagram-3"></i><span>Methodology</span>
+            </button>
+            <button class="task-btn"        data-task="publication" onclick="setTask('publication',this)">
+              <i class="bi bi-file-earmark-text"></i><span>Publication</span>
+            </button>
+          </div>
+          <div class="task-selector-right">
+            <button class="task-meta-btn" id="exportChatBtn" onclick="exportChat()" title="Export chat">
+              <i class="bi bi-download"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Messages area -->
+        <div class="chat-messages" id="chatMessages" role="log" aria-live="polite" aria-atomic="false">
+          <!-- Welcome screen -->
+          <div class="welcome-screen" id="welcomeScreen">
+            <div class="welcome-hero">
+              <div class="welcome-icon" aria-hidden="true">
+                <i class="bi bi-cpu-fill"></i>
+                <div class="welcome-icon-ring"></div>
+              </div>
+              <h1 class="welcome-title">ResearchMind</h1>
+              <p class="welcome-tagline">{{ tagline }}</p>
+              <div class="welcome-meta">
+                <span class="wm-chip"><i class="bi bi-robot"></i> IBM Watsonx.ai</span>
+                <span class="wm-chip"><i class="bi bi-gem"></i> Granite Models</span>
+                <span class="wm-chip wm-chip-configured" id="welcomeStatusChip">
+                  <i class="bi bi-circle-fill"></i> <span id="welcomeStatusText">Demo Mode</span>
+                </span>
+              </div>
+            </div>
+
+            <div class="welcome-prompts">
+              <div class="wp-label">Try a quick prompt</div>
+              <div class="welcome-chips">
+                <button class="chip" onclick="quickPrompt('Summarise recent literature on large language models in healthcare (2020-2024)','literature')">
+                  <i class="bi bi-journal-text"></i>
+                  <span>LLMs in healthcare — literature review</span>
+                </button>
+                <button class="chip" onclick="quickPrompt('Generate H₀/H₁ hypotheses for studying social media frequency and teen anxiety levels','hypothesis')">
+                  <i class="bi bi-lightbulb"></i>
+                  <span>Social media &amp; teen anxiety — hypothesis</span>
+                </button>
+                <button class="chip" onclick="quickPrompt('Suggest a mixed-methods research design for climate change adaptation studies in coastal communities','methodology')">
+                  <i class="bi bi-diagram-3"></i>
+                  <span>Climate adaptation — methodology</span>
+                </button>
+                <button class="chip" onclick="quickPrompt('Create a publication framework for quantum computing security research targeting Q1 journals','publication')">
+                  <i class="bi bi-file-earmark-text"></i>
+                  <span>Quantum computing — publication framework</span>
+                </button>
+                <button class="chip" onclick="quickPrompt('Identify gaps in the current literature on federated learning privacy preservation','literature')">
+                  <i class="bi bi-search"></i>
+                  <span>Federated learning — gap analysis</span>
+                </button>
+                <button class="chip" onclick="quickPrompt('What statistical methods are best for analysing longitudinal health data with missing values?','methodology')">
+                  <i class="bi bi-bar-chart-line"></i>
+                  <span>Longitudinal health data — statistics</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Input bar -->
+        <div class="chat-input-bar">
+          <div class="input-container">
+            <div class="input-wrapper" id="inputWrapper">
+              <textarea
+                id="chatInput"
+                class="chat-textarea"
+                rows="1"
+                placeholder="Ask ResearchMind anything about your research…"
+                onkeydown="handleKey(event)"
+                oninput="autoResize(this); updateCharCount()"
+                aria-label="Research query input"
+                maxlength="4000"
+              ></textarea>
+              <div class="input-actions">
+                <button class="rm-icon-btn input-action-btn" id="clearBtn" onclick="clearChat()" title="Clear conversation">
+                  <i class="bi bi-trash3"></i>
+                </button>
+                <button class="rm-send-btn" id="sendBtn" onclick="sendMessage()" aria-label="Send message">
+                  <span class="send-btn-inner">
+                    <i class="bi bi-send-fill" id="sendIcon"></i>
+                    <span class="send-label">Send</span>
+                  </span>
+                  <span class="send-loading d-none" id="sendLoading">
+                    <span class="spinner-border spinner-border-sm"></span>
+                  </span>
+                </button>
+              </div>
+            </div>
+            <div class="input-footer">
+              <span class="input-task-label" id="taskLabel">
+                <i class="bi bi-stars"></i> <span id="taskLabelText">General Research</span>
+              </span>
+              <span class="input-char-count" id="charCount">0 / 4000</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════════════════════════  VIEW: DASHBOARD  ═══════════════════════════ -->
+    <section class="view" id="view-dashboard" aria-label="Research Dashboard">
+      <div class="view-header">
+        <div>
+          <h1 class="view-title"><i class="bi bi-grid-1x2-fill"></i> Research Dashboard</h1>
+          <p class="view-subtitle">Live overview of your research activity and agent configuration</p>
+        </div>
+        <button class="btn rm-secondary-btn btn-sm" onclick="loadAgentInfo();loadStats()" title="Refresh dashboard">
+          <i class="bi bi-arrow-clockwise"></i> Refresh
+        </button>
+      </div>
+
+      <!-- Stats grid -->
+      <div class="dashboard-grid" id="dashboardGrid">
+        <div class="stat-card animate-in" style="--delay:0s">
+          <div class="stat-icon-wrap stat-blue"><i class="bi bi-chat-square-dots-fill"></i></div>
+          <div class="stat-value" id="statMessages">0</div>
+          <div class="stat-label">Messages Sent</div>
+          <div class="stat-trend" id="statMessagesTrend"></div>
+        </div>
+        <div class="stat-card animate-in" style="--delay:0.05s">
+          <div class="stat-icon-wrap stat-green"><i class="bi bi-lightbulb-fill"></i></div>
+          <div class="stat-value" id="statHypotheses">0</div>
+          <div class="stat-label">Hypotheses</div>
+          <div class="stat-trend" id="statHypTrend"></div>
+        </div>
+        <div class="stat-card animate-in" style="--delay:0.1s">
+          <div class="stat-icon-wrap stat-amber"><i class="bi bi-folder2-open"></i></div>
+          <div class="stat-value" id="statProjects">0</div>
+          <div class="stat-label">Projects</div>
+          <div class="stat-trend" id="statProjTrend"></div>
+        </div>
+        <div class="stat-card animate-in" style="--delay:0.15s">
+          <div class="stat-icon-wrap stat-purple"><i class="bi bi-robot"></i></div>
+          <div class="stat-value stat-model" id="statModel">—</div>
+          <div class="stat-label">Active Model</div>
+          <div class="stat-trend" id="statModelTrend"></div>
+        </div>
+      </div>
+
+      <div class="row g-4 px-3 pb-3">
+        <!-- Agent Configuration -->
+        <div class="col-lg-5">
+          <div class="rm-card h-100">
+            <div class="rm-card-header">
+              <i class="bi bi-info-circle-fill"></i> Agent Configuration
+              <span class="ms-auto">
+                <span class="config-badge" id="configBadge">—</span>
+              </span>
+            </div>
+            <div class="info-list" id="agentInfoList">
+              <div class="info-row skeleton">
+                <span>Loading…</span><span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Capabilities -->
+        <div class="col-lg-7">
+          <div class="rm-card h-100">
+            <div class="rm-card-header">
+              <i class="bi bi-activity"></i> Capabilities
+            </div>
+            <div id="capabilitiesList" class="caps-grid"></div>
+          </div>
+        </div>
+
+        <!-- Hypothesis Status Chart -->
+        <div class="col-lg-4">
+          <div class="rm-card h-100">
+            <div class="rm-card-header"><i class="bi bi-pie-chart-fill"></i> Hypothesis Status</div>
+            <div class="hyp-chart-wrap" id="hypChartWrap">
+              <div class="empty-state"><i class="bi bi-lightbulb"></i><p>No hypotheses yet</p></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="col-lg-8">
+          <div class="rm-card h-100">
+            <div class="rm-card-header">
+              <i class="bi bi-clock-history"></i> Recent Activity
+              <button class="ms-auto rm-link-btn" onclick="loadActivity()"><i class="bi bi-arrow-clockwise"></i> Refresh</button>
+            </div>
+            <div id="activityFeed" class="activity-feed">
+              <div class="empty-state"><i class="bi bi-inbox"></i><p>No activity yet. Start a conversation!</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════════════════════════  VIEW: LITERATURE  ══════════════════════════ -->
+    <section class="view" id="view-literature" aria-label="Literature Summary">
+      <div class="view-header">
+        <div>
+          <h1 class="view-title"><i class="bi bi-journal-richtext"></i> Literature Summary</h1>
+          <p class="view-subtitle">Generate AI-powered literature reviews, gap analyses, and thematic syntheses</p>
+        </div>
+      </div>
+
+      <!-- Literature generator form -->
+      <div class="lit-form-wrap px-3 pb-3">
+        <div class="rm-card lit-form-card">
+          <div class="rm-card-header"><i class="bi bi-search"></i> New Literature Review</div>
+          <div class="lit-form-body">
+            <div class="row g-3">
+              <div class="col-12">
+                <label class="rm-label" for="litTopic">Research Topic or Keywords <span class="required">*</span></label>
+                <input type="text" class="rm-input" id="litTopic"
+                  placeholder="e.g. deep learning in drug discovery, climate change adaptation NLP"/>
+              </div>
+              <div class="col-sm-4">
+                <label class="rm-label" for="litYears">Year Range</label>
+                <input type="text" class="rm-input" id="litYears" placeholder="e.g. 2019–2024"/>
+              </div>
+              <div class="col-sm-4">
+                <label class="rm-label" for="litScope">Review Type</label>
+                <select class="rm-select" id="litScope">
+                  <option value="Systematic Review">Systematic Review</option>
+                  <option value="Narrative Review">Narrative Review</option>
+                  <option value="Scoping Review">Scoping Review</option>
+                  <option value="Meta-Analysis">Meta-Analysis</option>
+                  <option value="Integrative Review">Integrative Review</option>
+                </select>
+              </div>
+              <div class="col-sm-4">
+                <label class="rm-label" for="litDatabases">Databases</label>
+                <select class="rm-select" id="litDatabases">
+                  <option>PubMed, Scopus, WoS</option>
+                  <option>Google Scholar, arXiv</option>
+                  <option>IEEE Xplore, ACM DL</option>
+                  <option>PsycINFO, CINAHL</option>
+                  <option>All major databases</option>
+                </select>
+              </div>
+              <div class="col-12 d-flex gap-2 align-items-center flex-wrap">
+                <button class="btn rm-primary-btn" onclick="generateLiterature()" id="litGenBtn">
+                  <i class="bi bi-cpu"></i> Generate with AI
+                </button>
+                <span class="text-muted small" id="litStatus"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Literature results -->
+      <div id="litResults" class="lit-results px-3 pb-4"></div>
+    </section>
+
+    <!-- ════════════════════════════  VIEW: HYPOTHESES  ══════════════════════════ -->
+    <section class="view" id="view-hypotheses" aria-label="Hypothesis Tracker">
+      <div class="view-header d-flex justify-content-between align-items-start flex-wrap gap-3">
+        <div>
+          <h1 class="view-title"><i class="bi bi-lightbulb-fill"></i> Hypothesis Tracker</h1>
+          <p class="view-subtitle">Formulate, manage, and validate your research hypotheses</p>
+        </div>
+        <button class="btn rm-primary-btn" data-bs-toggle="modal" data-bs-target="#hypModal">
+          <i class="bi bi-plus-lg"></i> New Hypothesis
+        </button>
+      </div>
+
+      <!-- Hypothesis status summary -->
+      <div class="row g-3 px-3 pb-3" id="hypStatRow">
+        <div class="col-6 col-sm-3">
+          <div class="hyp-stat-card hyp-stat-draft" onclick="filterHyp('draft')">
+            <div class="hyp-stat-num" id="cntDraft">0</div>
+            <div class="hyp-stat-label">Draft</div>
+            <i class="bi bi-pencil-square hyp-stat-icon"></i>
+          </div>
+        </div>
+        <div class="col-6 col-sm-3">
+          <div class="hyp-stat-card hyp-stat-active" onclick="filterHyp('active')">
+            <div class="hyp-stat-num" id="cntActive">0</div>
+            <div class="hyp-stat-label">Active</div>
+            <i class="bi bi-play-circle-fill hyp-stat-icon"></i>
+          </div>
+        </div>
+        <div class="col-6 col-sm-3">
+          <div class="hyp-stat-card hyp-stat-validated" onclick="filterHyp('validated')">
+            <div class="hyp-stat-num" id="cntVal">0</div>
+            <div class="hyp-stat-label">Validated</div>
+            <i class="bi bi-check-circle-fill hyp-stat-icon"></i>
+          </div>
+        </div>
+        <div class="col-6 col-sm-3">
+          <div class="hyp-stat-card hyp-stat-rejected" onclick="filterHyp('rejected')">
+            <div class="hyp-stat-num" id="cntRej">0</div>
+            <div class="hyp-stat-label">Rejected</div>
+            <i class="bi bi-x-circle-fill hyp-stat-icon"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filter bar -->
+      <div class="hyp-filter-bar px-3 pb-2">
+        <button class="filter-chip active" data-filter="all"       onclick="filterHyp('all',this)">All</button>
+        <button class="filter-chip"        data-filter="draft"     onclick="filterHyp('draft',this)">Draft</button>
+        <button class="filter-chip"        data-filter="active"    onclick="filterHyp('active',this)">Active</button>
+        <button class="filter-chip"        data-filter="validated" onclick="filterHyp('validated',this)">Validated</button>
+        <button class="filter-chip"        data-filter="rejected"  onclick="filterHyp('rejected',this)">Rejected</button>
+      </div>
+
+      <div id="hypothesesList" class="hyp-list px-3 pb-4">
+        <div class="empty-state">
+          <i class="bi bi-lightbulb"></i>
+          <p>No hypotheses yet.<br/>Click <strong>New Hypothesis</strong> to get started.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════════════════════════  VIEW: PROJECTS  ════════════════════════════ -->
+    <section class="view" id="view-projects" aria-label="Project Scope">
+      <div class="view-header d-flex justify-content-between align-items-start flex-wrap gap-3">
+        <div>
+          <h1 class="view-title"><i class="bi bi-folder2-open"></i> Project Scope</h1>
+          <p class="view-subtitle">Define, organise, and manage your research projects</p>
+        </div>
+        <button class="btn rm-primary-btn" data-bs-toggle="modal" data-bs-target="#projModal">
+          <i class="bi bi-plus-lg"></i> New Project
+        </button>
+      </div>
+
+      <!-- Project search bar -->
+      <div class="px-3 pb-3">
+        <div class="proj-search-wrap">
+          <i class="bi bi-search proj-search-icon"></i>
+          <input type="text" class="rm-input proj-search-input" id="projSearch"
+            placeholder="Search projects by name, domain, or keyword…"
+            oninput="filterProjects(this.value)"/>
+        </div>
+      </div>
+
+      <div id="projectsList" class="proj-list px-3 pb-4">
+        <div class="empty-state">
+          <i class="bi bi-folder2"></i>
+          <p>No projects yet.<br/>Click <strong>New Project</strong> to create your first research scope.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════════════════════════  VIEW: SETTINGS  ════════════════════════════ -->
+    <section class="view" id="view-settings" aria-label="Settings">
+      <div class="view-header">
+        <div>
+          <h1 class="view-title"><i class="bi bi-gear-fill"></i> Settings</h1>
+          <p class="view-subtitle">Configure agent behaviour, generation parameters, and interface preferences</p>
+        </div>
+      </div>
+
+      <div class="row g-4 px-3 pb-3">
+
+        <!-- Agent Identity -->
+        <div class="col-md-6">
+          <div class="rm-card">
+            <div class="rm-card-header"><i class="bi bi-robot"></i> Agent Identity</div>
+            <div class="rm-card-body">
+              <div class="mb-3">
+                <label class="rm-label" for="setAgentName">Agent Name</label>
+                <input class="rm-input" id="setAgentName" value="{{ agent_name }}" placeholder="Agent name"/>
+              </div>
+              <div class="mb-3">
+                <label class="rm-label" for="setDomain">Research Domain</label>
+                <input class="rm-input" id="setDomain" value="{{ domain }}" placeholder="e.g. Biomedical Sciences"/>
+              </div>
+              <div class="mb-3">
+                <label class="rm-label" for="setTone">Response Tone</label>
+                <select class="rm-select" id="setTone">
+                  <option value="formal" selected>Formal (Academic)</option>
+                  <option value="semi-formal">Semi-Formal</option>
+                  <option value="conversational">Conversational</option>
+                </select>
+              </div>
+              <div class="mb-3">
+                <label class="rm-label" for="setCitation">Citation Style</label>
+                <select class="rm-select" id="setCitation">
+                  <option value="APA 7th Edition" selected>APA 7th Edition</option>
+                  <option value="MLA 9th Edition">MLA 9th Edition</option>
+                  <option value="Chicago 17th">Chicago 17th Edition</option>
+                  <option value="IEEE">IEEE</option>
+                  <option value="Vancouver">Vancouver</option>
+                  <option value="Harvard">Harvard</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Generation Parameters -->
+        <div class="col-md-6">
+          <div class="rm-card">
+            <div class="rm-card-header"><i class="bi bi-sliders"></i> Generation Parameters</div>
+            <div class="rm-card-body">
+              <div class="mb-3">
+                <label class="rm-label" for="setModel">Model ID</label>
+                <input class="rm-input" id="setModel" value="{{ model_id }}" readonly/>
+              </div>
+              <div class="mb-3">
+                <label class="rm-label">
+                  Temperature
+                  <span class="param-badge" id="tempVal">0.7</span>
+                  <span class="param-help" title="Controls randomness. Lower = more focused, Higher = more creative">?</span>
+                </label>
+                <input type="range" class="rm-range" id="setTemp"
+                  min="0" max="1" step="0.05" value="0.7"
+                  oninput="document.getElementById('tempVal').textContent=parseFloat(this.value).toFixed(2)"/>
+                <div class="range-labels"><span>Focused</span><span>Balanced</span><span>Creative</span></div>
+              </div>
+              <div class="mb-3">
+                <label class="rm-label">
+                  Max Tokens
+                  <span class="param-badge" id="tokVal">2048</span>
+                  <span class="param-help" title="Maximum length of generated response">?</span>
+                </label>
+                <input type="range" class="rm-range" id="setTok"
+                  min="256" max="4096" step="256" value="2048"
+                  oninput="document.getElementById('tokVal').textContent=this.value"/>
+                <div class="range-labels"><span>256</span><span>2048</span><span>4096</span></div>
+              </div>
+              <div class="mb-3">
+                <label class="rm-label">
+                  Top-P (Nucleus Sampling)
+                  <span class="param-badge" id="topPVal">0.95</span>
+                </label>
+                <input type="range" class="rm-range" id="setTopP"
+                  min="0.1" max="1" step="0.05" value="0.95"
+                  oninput="document.getElementById('topPVal').textContent=parseFloat(this.value).toFixed(2)"/>
+                <div class="range-labels"><span>0.1</span><span>0.5</span><span>1.0</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Safety Rules -->
+        <div class="col-12">
+          <div class="rm-card">
+            <div class="rm-card-header">
+              <i class="bi bi-shield-check"></i> Safety Rules &amp; Guardrails
+              <span class="ms-auto rules-count" id="rulesCount">0 rules</span>
+            </div>
+            <div class="rm-card-body">
+              <p class="settings-note">These rules are injected into every system prompt. Drag to reorder.</p>
+              <div class="safety-rules-list" id="safetyRulesList"></div>
+              <div class="mt-3 d-flex gap-2">
+                <input class="rm-input flex-grow-1" id="newSafetyRule" placeholder="Add a new safety rule or guardrail…"
+                  onkeydown="if(event.key==='Enter'){addSafetyRule()}"/>
+                <button class="btn rm-primary-btn" onclick="addSafetyRule()">
+                  <i class="bi bi-plus-lg"></i> Add
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Capabilities -->
+        <div class="col-12">
+          <div class="rm-card">
+            <div class="rm-card-header"><i class="bi bi-toggles"></i> Capability Toggles</div>
+            <div class="rm-card-body">
+              <p class="settings-note">Disable capabilities to exclude them from the agent's system prompt.</p>
+              <div class="caps-toggles" id="capsToggles"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Output Sections -->
+        <div class="col-12">
+          <div class="rm-card">
+            <div class="rm-card-header"><i class="bi bi-layout-text-window-reverse"></i> Output Sections</div>
+            <div class="rm-card-body">
+              <p class="settings-note">Control which sections appear in structured research outputs.</p>
+              <div class="output-sections-grid" id="outputSectionsGrid"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-actions px-3 pb-4">
+        <button class="btn rm-primary-btn" onclick="saveSettings()">
+          <i class="bi bi-check2-circle"></i> Save Preferences
+        </button>
+        <button class="btn rm-secondary-btn" onclick="loadAgentInfo()">
+          <i class="bi bi-arrow-clockwise"></i> Reload from Server
+        </button>
+        <button class="btn rm-danger-btn" onclick="resetSettings()">
+          <i class="bi bi-arrow-counterclockwise"></i> Reset Defaults
+        </button>
+      </div>
+    </section>
+
+  </main><!-- /.rm-main -->
+</div><!-- /.rm-layout -->
+
+
+<!-- ═══════════════════════════  MODAL: NEW HYPOTHESIS  ══════════════════════════ -->
+<div class="modal fade" id="hypModal" tabindex="-1" aria-labelledby="hypModalLabel" aria-modal="true">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-content rm-modal">
+      <div class="modal-header">
+        <h5 class="modal-title" id="hypModalLabel">
+          <i class="bi bi-lightbulb-fill me-2 text-warning"></i>New Hypothesis
+        </h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row g-3">
+          <div class="col-12">
+            <label class="rm-label" for="hypTitle">Title / Short Label <span class="required">*</span></label>
+            <input class="rm-input" id="hypTitle"
+              placeholder="e.g. Social media frequency → anxiety (H1a)"/>
+          </div>
+          <div class="col-12">
+            <label class="rm-label" for="hypH0">Null Hypothesis (H₀) <span class="required">*</span></label>
+            <textarea class="rm-input rm-textarea" id="hypH0" rows="3"
+              placeholder="There is no statistically significant relationship between [IV] and [DV] in [population] (α = .05)."></textarea>
+          </div>
+          <div class="col-12">
+            <label class="rm-label" for="hypH1">Alternative Hypothesis (H₁) <span class="required">*</span></label>
+            <textarea class="rm-input rm-textarea" id="hypH1" rows="3"
+              placeholder="There is a statistically significant positive relationship between [IV] and [DV], mediated by [mechanism]."></textarea>
+          </div>
+          <div class="col-sm-6">
+            <label class="rm-label" for="hypDomain">Domain</label>
+            <input class="rm-input" id="hypDomain" placeholder="e.g. Clinical Psychology"/>
+          </div>
+          <div class="col-sm-6">
+            <label class="rm-label" for="hypStatus">Status</label>
+            <select class="rm-select" id="hypStatus">
+              <option value="draft">Draft</option>
+              <option value="active">Active (Testing)</option>
+              <option value="validated">Validated</option>
+              <option value="rejected">Rejected</option>
+            </select>
+          </div>
+          <div class="col-12">
+            <label class="rm-label" for="hypNotes">Notes / Rationale</label>
+            <textarea class="rm-input rm-textarea" id="hypNotes" rows="2"
+              placeholder="Theoretical basis, references, prior evidence…"></textarea>
+          </div>
+        </div>
+
+        <div class="modal-ai-section mt-3">
+          <div class="modal-ai-label">
+            <i class="bi bi-cpu"></i> AI Assistance
+          </div>
+          <div class="modal-ai-row">
+            <input class="rm-input flex-grow-1" id="hypAiTopic"
+              placeholder="Enter your research topic for AI to auto-generate H₀/H₁…"/>
+            <button class="btn rm-secondary-btn" onclick="aiGenerateHypothesis()">
+              <i class="bi bi-cpu" id="aiHypIcon"></i> Auto-fill
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn rm-secondary-btn" data-bs-dismiss="modal">
+          <i class="bi bi-x"></i> Cancel
+        </button>
+        <button type="button" class="btn rm-primary-btn" onclick="saveHypothesis()">
+          <i class="bi bi-check2"></i> Save Hypothesis
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════  MODAL: NEW PROJECT  ═════════════════════════════ -->
+<div class="modal fade" id="projModal" tabindex="-1" aria-labelledby="projModalLabel" aria-modal="true">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-content rm-modal">
+      <div class="modal-header">
+        <h5 class="modal-title" id="projModalLabel">
+          <i class="bi bi-folder-plus me-2 text-warning"></i>New Research Project
+        </h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row g-3">
+          <div class="col-12">
+            <label class="rm-label" for="projName">Project Name <span class="required">*</span></label>
+            <input class="rm-input" id="projName"
+              placeholder="e.g. Climate Adaptation NLP Study 2024"/>
+          </div>
+          <div class="col-12">
+            <label class="rm-label" for="projDesc">Description</label>
+            <textarea class="rm-input rm-textarea" id="projDesc" rows="2"
+              placeholder="Brief overview of your research project and its significance…"></textarea>
+          </div>
+          <div class="col-12">
+            <label class="rm-label" for="projScope">Scope Statement</label>
+            <textarea class="rm-input rm-textarea" id="projScope" rows="3"
+              placeholder="PICO/SPIDER framework: Population, Intervention/Phenomenon, Comparison, Outcome. Include inclusion/exclusion criteria…"></textarea>
+          </div>
+          <div class="col-12">
+            <label class="rm-label" for="projObjectives">Research Objectives</label>
+            <textarea class="rm-input rm-textarea" id="projObjectives" rows="2"
+              placeholder="List specific, measurable research objectives (SMART)…"></textarea>
+          </div>
+          <div class="col-sm-6">
+            <label class="rm-label" for="projDomain">Domain</label>
+            <input class="rm-input" id="projDomain" placeholder="e.g. Environmental Science"/>
+          </div>
+          <div class="col-sm-6">
+            <label class="rm-label" for="projKeywords">Keywords (comma-separated)</label>
+            <input class="rm-input" id="projKeywords" placeholder="climate, NLP, adaptation, coastal"/>
+          </div>
+          <div class="col-sm-6">
+            <label class="rm-label" for="projStatus">Status</label>
+            <select class="rm-select" id="projStatus">
+              <option value="active">Active</option>
+              <option value="planning">Planning</option>
+              <option value="on_hold">On Hold</option>
+              <option value="completed">Completed</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn rm-secondary-btn" data-bs-dismiss="modal">
+          <i class="bi bi-x"></i> Cancel
+        </button>
+        <button type="button" class="btn rm-primary-btn" onclick="saveProject()">
+          <i class="bi bi-check2"></i> Create Project
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════  TOAST NOTIFICATION  ════════════════════════════ -->
+<div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index:9999">
+  <div id="rmToast" class="toast rm-toast align-items-center" role="alert" aria-live="assertive" aria-atomic="true">
+    <div class="toast-body d-flex align-items-center gap-2" id="toastBody">
+      <i class="bi bi-check-circle-fill text-success"></i>
+      <span id="toastMsg">Done!</span>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════  CONFIRM DIALOG  ════════════════════════════════ -->
+<div class="modal fade" id="confirmModal" tabindex="-1" aria-modal="true">
+  <div class="modal-dialog modal-sm modal-dialog-centered">
+    <div class="modal-content rm-modal">
+      <div class="modal-header border-0 pb-0">
+        <h6 class="modal-title text-danger"><i class="bi bi-exclamation-triangle me-2"></i>Confirm Action</h6>
+      </div>
+      <div class="modal-body pt-2">
+        <p class="mb-0" id="confirmMsg">Are you sure?</p>
+      </div>
+      <div class="modal-footer border-0 pt-0">
+        <button type="button" class="btn rm-secondary-btn btn-sm" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn rm-danger-btn btn-sm" id="confirmOkBtn">Delete</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<!-- App JS -->
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+
+</body>
+</html>
